@@ -11,6 +11,7 @@ Comprueba:
   - que las anclas internas (#id), también las de otra página, apuntan a un id existente;
   - que los enlaces con target="_blank" llevan rel="noopener";
   - que no quedan console.log ni enlaces de spam conocidos en los HTML;
+  - (aviso) imágenes que se cargan de theswisstree.ch en lugar de docs/;
   - que sitemap.xml es XML válido y sus URL existen en docs/;
   - que robots.txt y CNAME existen;
   - SEO técnico de las páginas indexables: <title> y meta description únicos (50-160
@@ -139,6 +140,8 @@ def comprobar_html(ruta):
             if frag and frag not in a.ids and not frag.startswith("elementor-action"):
                 errores.append(f"{rel}: ancla #{frag} sin destino ({tag} {attr})")
             continue
+        if tag == "img" and attr in ("src", "data-src") and url.startswith("http") and "theswisstree.ch" in url:
+            avisos.append(f"{rel}: imagen alojada en otro dominio (si deja de responder saldrá en blanco) -> {url}")
         destino = destino_local(ruta, url)
         if destino and not os.path.exists(destino):
             errores.append(f"{rel}: {tag}[{attr}] apunta a un archivo que no existe -> {url}")
@@ -275,11 +278,11 @@ def main():
     for f in ("robots.txt", "CNAME", ".nojekyll"):
         if not os.path.exists(os.path.join(RAIZ, f)):
             errores.append(f"falta docs/{f}")
-    for a in avisos:
+    for a in dict.fromkeys(avisos):
         print("AVISO:", a)
     for e in errores:
         print("ERROR:", e)
-    print(f"\n{len(htmls)} páginas revisadas: {len(errores)} errores, {len(avisos)} avisos.")
+    print(f"\n{len(htmls)} páginas revisadas: {len(errores)} errores, {len(dict.fromkeys(avisos))} avisos.")
     sys.exit(1 if errores else 0)
 
 
