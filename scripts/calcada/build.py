@@ -2,7 +2,7 @@
 """Copia calcada de espacioteots.org a partir del ZIP de Simply Static.
 Uso: python3 build.py ZIPDIR OUTDIR [extra_files.txt] [config.py]
 config.py (opcional) redefine DOMAIN, PAGES, REDIRECTS, EXTERNAL, INSTAGRAM, INSTAGRAM_TXT,
-EVENTON_STATIC, SUBS (lista de (regex, sustitución)) y OLD_REDIRECTS_DIR.
+EVENTON_STATIC, SUBS (lista de (regex, sustitución)), OLD_REDIRECTS_DIR y EXTRA_DIRS.
 """
 import os, re, sys, shutil, json
 from urllib.parse import unquote
@@ -46,6 +46,7 @@ INSTAGRAM_TXT = "Ver Espacio Teots en Instagram"
 SUBS = []
 OLD_REDIRECTS_DIR = None
 LIVE_JSON = None  # HTML descargado tal cual de la web (sin sesión); si está, manda sobre el del ZIP
+EXTRA_DIRS = []   # carpetas propias que se copian tal cual al final: [(origen, destino dentro de OUT)]
 EXTRA_PAGES = []  # páginas que se añaden aparte (p. ej. textos legales de la copia anterior)
 PHONE = re.compile(r"^/[\w-]+/(?:34)?(\d{9})/?$")
 UNWANTED_SCRIPT = re.compile(r"pixelyoursite|pys[-_]|fbq\(|googletagmanager|gtag\(|google-analytics|xmlrpc", re.I)
@@ -276,6 +277,9 @@ while todo:
         todo.extend(found)
     else:
         shutil.copy2(sp, op)
+
+for origen, destino in EXTRA_DIRS:
+    shutil.copytree(origen, os.path.join(OUT, destino), dirs_exist_ok=True)
 
 open(os.path.join(OUT, ".nojekyll"), "w").write("")
 open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n".format(DOMAIN=DOMAIN))

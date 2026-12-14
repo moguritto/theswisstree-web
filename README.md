@@ -69,6 +69,8 @@ python3 scripts/calcada/build.py RUTA_DEL_ZIP_DESCOMPRIMIDO docs scripts/calcada
 
 `scripts/calcada/cfg_swiss.py` es la configuración de esta web: páginas que se copian, redirecciones, sustituciones (spam, enlaces, ortografía, textos alternativos) y los botones de WhatsApp y correo que sustituyen al formulario. Todas las correcciones de `docs/` están también en ese archivo, para que no se pierdan si se regenera (la prueba básica lo comprueba). Ojo: `build.py` aplica `SUBS` **antes** de reescribir las rutas (`/wp-content/…` → `./wp-content/…`), por eso las reglas aceptan las dos formas. `extra.txt` lista archivos que hay que copiar aunque el HTML no los enlace de forma relativa (las imágenes de Open Graph, que van con URL absoluta).
 
+Las tipografías se sirven desde la propia web (`docs/wp-content/fuentes/`, con sus licencias OFL y Apache en `licencias/`). Como `build.py` borra `docs/` al regenerar, la copia de origen está en `scripts/calcada/fuentes/` y la opción `EXTRA_DIRS` de `cfg_swiss.py` la vuelve a copiar al final.
+
 ## Estructura
 
 ```
@@ -78,9 +80,10 @@ docs/                      web publicada
   politica-de-cookies/
   <otras carpetas>/        redirecciones de direcciones antiguas
   wp-content/              imágenes, vídeos, CSS y JS de Elementor y plugins
+    fuentes/               tipografías servidas desde la propia web (woff2 + licencias)
   wp-includes/             jQuery y scripts de WordPress
   CNAME, .nojekyll, robots.txt, sitemap.xml
 scripts/
-  calcada/                 generador de la copia estática y configuración
+  calcada/                 generador de la copia estática y configuración (fuentes/: origen de las tipografías)
   pruebas/                 comprobar_web.py (básica) y comprobar_navegador.js (Chromium)
 ```
