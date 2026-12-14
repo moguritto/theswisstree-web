@@ -14,9 +14,9 @@ EVENTON_STATIC = None
 WA = "https://wa.me/34644632663"
 BOTONES = ('<div class="elementor-widget-container" style="text-align:center;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:12px 0">'
            f'<a class="elementor-button elementor-button-link elementor-size-sm" href="{WA}" target="_blank" rel="noopener">'
-           '<span class="elementor-button-content-wrapper"><span class="elementor-button-text">ESCRÍBENOS POR WHATSAPP</span></span></a>'
+           '<span class="elementor-button-content-wrapper"><span class="elementor-button-text">ESCRÍBANOS POR WHATSAPP</span></span></a>'
            '<a class="elementor-button elementor-button-link elementor-size-sm" href="mailto:info@theswisstree.com?subject=Proyecto">'
-           '<span class="elementor-button-content-wrapper"><span class="elementor-button-text">ESCRÍBENOS POR CORREO</span></span></a></div>')
+           '<span class="elementor-button-content-wrapper"><span class="elementor-button-text">ESCRÍBANOS POR CORREO</span></span></a></div>')
 WIDGETS = {"elementor-widget-form": BOTONES}
 SUBS = [
     # bloque oculto de enlaces basura (inyectado en el WordPress hackeado)
@@ -54,6 +54,24 @@ ORTOGRAFIA = [
      'elementor-size-default">DISEÑO WEB + <br>CONVERSIÓN DIGITAL <br>= RESULTADOS ROI</h2>'),
 ]
 SUBS += [(re.escape(a), b.replace('\\', r'\\')) for a, b in ORTOGRAFIA]
+
+# PROPUESTA: trato unificado de usted en los textos propios de la portada, los botones,
+# el pie y el chat. Los textos legales siguen de usted (lo habitual) y los testimonios no se tocan.
+TRATO = [
+    ('ESCRÍBENOS POR WHATSAPP', 'ESCRÍBANOS POR WHATSAPP'),
+    ('ESCRÍBENOS POR CORREO', 'ESCRÍBANOS POR CORREO'),
+    ('OBTÉN UNA CONSULTA GRATUITA', 'OBTENGA UNA CONSULTA GRATUITA'),
+    ('>Sé visto como la', '>Sea visto como la'),
+    ('valor que aportas a tus clientes', 'valor que aporta a sus clientes'),
+    ('QUIERES UN DISEÑO MODERNO', 'QUIERE UN DISEÑO MODERNO'),
+    ('Tanto si tu negocio es tu trabajo a tiempo completo, como si es tu proyecto de pasión', 'Tanto si su negocio es su trabajo a tiempo completo, como si es su proyecto de pasión'),
+    ('Tus ideas y sueños están esperando', 'Sus ideas y sueños están esperando'),
+    ('sabemos lo que se siente y te ayudaremos a conseguirlo', 'sabemos lo que se siente y le ayudaremos a conseguirlo'),
+    ('¿en qué podemos ayudarte?', '¿en qué podemos ayudarle?'),
+    ('Te responderemos lo antes posible', 'Le responderemos lo antes posible'),
+    ('para renovar tu Web', 'para renovar su web'),
+]
+SUBS += [(re.escape(a), b.replace('\\', r'\\')) for a, b in TRATO]
 
 # Texto alternativo para los logotipos propios que venían con alt="" (accesibilidad).
 # Los logotipos que se cargan desde theswisstree.ch se dejan con alt="": si ese dominio no
