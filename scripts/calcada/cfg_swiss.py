@@ -68,3 +68,32 @@ def _alt_logo(m):
 
 
 SUBS.append((r'<img\b[^>]*alt=""[^>]*>', _alt_logo))
+
+
+# Accesibilidad del portafolio y del equipo (jet-team-member):
+# - los enlaces con solo icono reciben aria-label con el nombre del cliente;
+# - los enlaces vacíos (href="#") se ocultan a lectores de pantalla y al tabulador;
+# - los alt que eran un nombre de archivo pasan a alt="" (el nombre ya está en texto).
+def _a11y_miembro(m):
+    b = m.group(0)
+    nom = re.search(r'<h3 class="jet-team-member__name">(.*?)</h3>', b, re.S)
+    nombre = ' '.join(re.sub(r'<[^>]+>', ' ', nom.group(1)).split()) if nom else ''
+
+    def enlace(a):
+        t, href = a.group(0), a.group(1)
+        if 'aria-label' in t or href == '#':
+            return t
+        tipo = 'Facebook' if 'facebook.com' in href else 'Instagram' if 'instagram.com' in href else 'sitio web'
+        etiqueta = f'{nombre}: {tipo}' if nombre else tipo
+        return t[:-1] + f' aria-label="{etiqueta} (se abre en una pestaña nueva)">'
+    return re.sub(r'<a href="([^"]*)"[^>]*>(?=<div class="jet-team-member__socials-icon")', enlace, b)
+
+
+SUBS += [
+    (r'<div class="jet-team-member [^"]*">.*?</figure>', _a11y_miembro),
+    (r'<div class="jet-team-member__socials-item"><a href="#"></a>',
+     '<div class="jet-team-member__socials-item"><a href="#" aria-hidden="true" tabindex="-1"></a>'),
+    (r'alt="[^"]*\.(?:jpg|jpeg|png|webp)"', 'alt=""'),
+    (r'aria-label="Menu Toggle"', 'aria-label="Abrir o cerrar el menú"'),
+    (r'class="joinchat__close" aria-label="Close"', 'class="joinchat__close" aria-label="Cerrar"'),
+]
