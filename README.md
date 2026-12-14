@@ -26,20 +26,34 @@ y abrir <http://127.0.0.1:8000/>. Los enlaces son relativos, así que también f
 
 ## Pruebas
 
+### Pruebas básicas (sin dependencias)
+
 ```bash
 python3 scripts/pruebas/comprobar_web.py
 ```
 
-No necesita dependencias. Revisa todas las páginas de `docs/` (sin entrar en `wp-content/` ni `wp-includes/`) y comprueba:
+Solo necesita Python 3. Revisa todas las páginas de `docs/` (sin entrar en `wp-content/` ni `wp-includes/`) y comprueba:
 
 - que el HTML se puede analizar, tiene `<title>` y `lang="es…"`;
 - que los enlaces, imágenes (`src`, `srcset`, `data-src`), scripts y hojas de estilo internos existen;
 - que las anclas `#id` (también las de otra página, como `../#company`) apuntan a un elemento existente;
 - que los enlaces con `target="_blank"` llevan `rel="noopener"`;
 - que no quedan `console.log` ni enlaces de spam conocidos;
-- que `sitemap.xml` es válido y sus URL existen, y que están `robots.txt`, `CNAME` y `.nojekyll`.
+- que `sitemap.xml` es válido y sus URL existen, y que están `robots.txt`, `CNAME` y `.nojekyll`;
+- **SEO técnico** de las páginas indexables: `<title>` y meta description únicos (50-160 caracteres), `canonical` y `og:url` coherentes con la ruta, Open Graph y Twitter completos con imagen absoluta que existe en `docs/`, JSON-LD válido sin URL relativas y sin meta `generator`; el sitemap lista exactamente esas páginas y `robots.txt` lo anuncia; las redirecciones llevan `noindex` y apuntan a una página que existe;
+- que `scripts/calcada/cfg_swiss.py` ya no cambiaría nada de `docs/`, es decir, que todas las correcciones están también en la configuración y sobrevivirían a una regeneración.
 
-Termina con código 0 si todo está bien y 1 si hay algún error.
+Además da **avisos** (no errores) de las imágenes que se cargan de `theswisstree.ch` en vez de `docs/`.
+
+Termina con código 0 si no hay errores y 1 si hay alguno.
+
+### Prueba en navegador (opcional)
+
+```bash
+node scripts/pruebas/comprobar_navegador.js
+```
+
+Necesita Node.js y Playwright con Chromium (`npm i -g playwright && npx playwright install chromium`). Levanta su propio servidor en `127.0.0.1` y revisa las tres páginas a 360, 768 y 1280 px: que no haya desplazamiento horizontal, que no falle ningún recurso local y que no haya errores de JavaScript.
 
 ## Despliegue
 
@@ -53,7 +67,7 @@ Se publica con **GitHub Pages** desde la carpeta `docs/` (la rama de origen se c
 python3 scripts/calcada/build.py RUTA_DEL_ZIP_DESCOMPRIMIDO docs scripts/calcada/extra.txt scripts/calcada/cfg_swiss.py
 ```
 
-`scripts/calcada/cfg_swiss.py` es la configuración de esta web: páginas que se copian, redirecciones, sustituciones (spam, enlaces, ortografía, textos alternativos) y los botones de WhatsApp y correo que sustituyen al formulario. Las correcciones hechas a mano en `docs/` están también en ese archivo, para que no se pierdan si se regenera.
+`scripts/calcada/cfg_swiss.py` es la configuración de esta web: páginas que se copian, redirecciones, sustituciones (spam, enlaces, ortografía, textos alternativos) y los botones de WhatsApp y correo que sustituyen al formulario. Todas las correcciones de `docs/` están también en ese archivo, para que no se pierdan si se regenera (la prueba básica lo comprueba). Ojo: `build.py` aplica `SUBS` **antes** de reescribir las rutas (`/wp-content/…` → `./wp-content/…`), por eso las reglas aceptan las dos formas. `extra.txt` lista archivos que hay que copiar aunque el HTML no los enlace de forma relativa (las imágenes de Open Graph, que van con URL absoluta).
 
 ## Estructura
 
@@ -68,5 +82,5 @@ docs/                      web publicada
   CNAME, .nojekyll, robots.txt, sitemap.xml
 scripts/
   calcada/                 generador de la copia estática y configuración
-  pruebas/                 pruebas básicas (comprobar_web.py)
+  pruebas/                 comprobar_web.py (básica) y comprobar_navegador.js (Chromium)
 ```
