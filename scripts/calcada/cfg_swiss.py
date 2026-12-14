@@ -47,6 +47,11 @@ ORTOGRAFIA = [
     ('almacenados en su computadora', 'almacenados en su ordenador'),
     ('a Google Analitys,', 'a Google Analytics,'),
     ('estadísticas sobre las visitantes que', 'estadísticas sobre los visitantes que'),
+    # la versión móvil de la sección de resultados tenía el titular en inglés
+    ('elementor-size-default">WEBSITE DESIGN + DIGITAL CONVERSION = ROI RESULTS</h2>',
+     'elementor-size-default">DISEÑO WEB + CONVERSIÓN DIGITAL = RESULTADOS ROI</h2>'),
+    ('elementor-size-default">WEBSITE DESIGN + <br>DIGITAL CONVERSION <br>= ROI RESULTS</h2>',
+     'elementor-size-default">DISEÑO WEB + <br>CONVERSIÓN DIGITAL <br>= RESULTADOS ROI</h2>'),
 ]
 SUBS += [(re.escape(a), b.replace('\\', r'\\')) for a, b in ORTOGRAFIA]
 
