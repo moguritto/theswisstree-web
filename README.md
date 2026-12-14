@@ -34,7 +34,7 @@ No necesita dependencias. Revisa todas las páginas de `docs/` (sin entrar en `w
 
 - que el HTML se puede analizar, tiene `<title>` y `lang="es…"`;
 - que los enlaces, imágenes (`src`, `srcset`, `data-src`), scripts y hojas de estilo internos existen;
-- que las anclas `#id` apuntan a un elemento existente;
+- que las anclas `#id` (también las de otra página, como `../#company`) apuntan a un elemento existente;
 - que los enlaces con `target="_blank"` llevan `rel="noopener"`;
 - que no quedan `console.log` ni enlaces de spam conocidos;
 - que `sitemap.xml` es válido y sus URL existen, y que están `robots.txt`, `CNAME` y `.nojekyll`.

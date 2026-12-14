@@ -8,7 +8,7 @@ Solo usa la biblioteca estándar de Python 3. Devuelve código 1 si hay errores.
 Comprueba:
   - que cada HTML se puede analizar y tiene <html lang="es…"> y <title>;
   - que los enlaces, imágenes, scripts y hojas de estilo internos existen;
-  - que las anclas internas (#id) apuntan a un id existente;
+  - que las anclas internas (#id), también las de otra página, apuntan a un id existente;
   - que los enlaces con target="_blank" llevan rel="noopener";
   - que no quedan console.log ni enlaces de spam conocidos en los HTML;
   - que sitemap.xml es XML válido y sus URL existen en docs/;
@@ -28,6 +28,16 @@ DOMINIO = "theswisstree.com"
 SPAM = re.compile(r"yaseo\.app|casino|viagra|betting", re.I)
 
 errores, avisos = [], []
+_ids_cache = {}
+
+
+def ids_de(ruta):
+    """ids y names de una página local (con caché)."""
+    if ruta not in _ids_cache:
+        a = Analizador()
+        a.feed(open(ruta, encoding="utf-8").read())
+        _ids_cache[ruta] = a.ids
+    return _ids_cache[ruta]
 
 
 class Analizador(HTMLParser):
@@ -124,6 +134,10 @@ def comprobar_html(ruta):
         destino = destino_local(ruta, url)
         if destino and not os.path.exists(destino):
             errores.append(f"{rel}: {tag}[{attr}] apunta a un archivo que no existe -> {url}")
+        elif destino and "#" in url and destino.endswith(".html"):
+            frag = unquote(url.split("#", 1)[1])
+            if frag and frag not in ids_de(destino):
+                errores.append(f"{rel}: ancla {url} sin destino en {os.path.relpath(destino, RAIZ)}")
 
 
 def comprobar_sitemap():
