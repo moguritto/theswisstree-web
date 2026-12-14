@@ -22,6 +22,11 @@ SUBS = [
     (r'<div style="overflow: hidden; height: 1px;">.*?</div>', ''),
     # enlace de spam SEO inyectado al final del <body>
     (r'\n?<a href="https?://yaseo\.app/?">Found</a>\.?', ''),
+    # enlaces a clientes pasados por el redirector externo nullrefer.com (HTTP) -> enlace directo
+    (r'href="http://nullrefer\.com/\?([^"]*)"( target="_blank")? rel="noopener"', r'href="\1"\2 rel="noopener noreferrer"'),
+    (r'href="http://nullrefer\.com/\?([^"]*)"', r'href="\1"'),
+    (r'href="http://(tools\.google\.com|www\.apple\.com)/', r'href="https://\1/'),
+    (r'href="http://tools\.google\.com/', r'href="https://tools.google.com/'),
     (r'href="tel:=\+?34(\d{9})"', r'href="tel:+34\1"'),
 ]
 EXTRA_PAGES = []
