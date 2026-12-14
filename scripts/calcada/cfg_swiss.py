@@ -20,6 +20,8 @@ WIDGETS = {"elementor-widget-form": BOTONES}
 SUBS = [
     # bloque oculto de enlaces basura (inyectado en el WordPress hackeado)
     (r'<div style="overflow: hidden; height: 1px;">.*?</div>', ''),
+    # enlace de spam SEO inyectado al final del <body>
+    (r'\n?<a href="https?://yaseo\.app/?">Found</a>\.?', ''),
     (r'href="tel:=\+?34(\d{9})"', r'href="tel:+34\1"'),
 ]
 EXTRA_PAGES = []

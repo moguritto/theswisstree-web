@@ -10,7 +10,7 @@ Comprueba:
   - que los enlaces, imágenes, scripts y hojas de estilo internos existen;
   - que las anclas internas (#id) apuntan a un id existente;
   - que los enlaces con target="_blank" llevan rel="noopener";
-  - que no quedan console.log en los HTML;
+  - que no quedan console.log ni enlaces de spam conocidos en los HTML;
   - que sitemap.xml es XML válido y sus URL existen en docs/;
   - que robots.txt y CNAME existen.
 """
@@ -24,6 +24,8 @@ from urllib.parse import unquote, urlsplit
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs")
 RAIZ = os.path.normpath(RAIZ)
 DOMINIO = "theswisstree.com"
+# dominios de spam que se inyectaron en el WordPress hackeado
+SPAM = re.compile(r"yaseo\.app|casino|viagra|betting", re.I)
 
 errores, avisos = [], []
 
@@ -107,6 +109,8 @@ def comprobar_html(ruta):
         errores.append(f"{rel}: falta <title>")
     for href in a.blank_sin_noopener:
         errores.append(f"{rel}: target=\"_blank\" sin rel=\"noopener\" -> {href}")
+    for m in SPAM.finditer(texto):
+        errores.append(f"{rel}: posible enlace de spam -> {texto[max(0, m.start() - 40):m.end() + 20]!r}")
     if "console.log(" in re.sub(r"<script[^>]*src=[^>]*>", "", texto):
         avisos.append(f"{rel}: contiene console.log en el HTML")
     for tag, attr, url in a.refs:
