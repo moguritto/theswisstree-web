@@ -50,16 +50,12 @@ ORTOGRAFIA = [
 ]
 SUBS += [(re.escape(a), b.replace('\\', r'\\')) for a, b in ORTOGRAFIA]
 
-# Texto alternativo para logotipos que venían con alt="" (accesibilidad)
+# Texto alternativo para los logotipos propios que venían con alt="" (accesibilidad).
+# Los logotipos que se cargan desde theswisstree.ch se dejan con alt="": si ese dominio no
+# responde, un alt con texto haría aparecer ese texto en la portada.
 ALT_LOGOS = {
     '350x350-logo-': 'The Swiss Tree',
     'cropped-logo_the_swiss-tree_350px-': 'The Swiss Tree',
-    'google-reviews.png': 'Opiniones en Google',
-    'unicef-logo.png': 'UNICEF',
-    'grenpeace-logo-7.png': 'Greenpeace',
-    'Arzte-ohne-Grenzen-1.png': 'Médicos Sin Fronteras',
-    'peta.png': 'PETA',
-    'unhcr-logo-Switzerland-de.png': 'ACNUR',
 }
 
 
