@@ -1,4 +1,5 @@
 # The Swiss Tree: copia calcada de la portada y textos legales; sin el spam inyectado en el WordPress
+import re
 DOMAIN = "theswisstree.com"
 PAGES = {"": "", "aviso-legal-y-privacidad/": "aviso-legal-y-privacidad/", "politica-de-cookies/": "politica-de-cookies/"}
 REDIRECTS = {p: "" for p in ["the-swiss-tree/", "home-hina/", "home2/", "dental-clinic/", "home/", "sample-page/", "hello-world/",
@@ -30,3 +31,21 @@ SUBS = [
 ]
 EXTRA_PAGES = []
 LIVE_JSON = None
+
+# Correcciones ortográficas y de castellano de España (solo textos propios, no testimonios)
+ORTOGRAFIA = [
+    ('elementor-item-anchor">Quienes somos</a>', 'elementor-item-anchor">Quiénes somos</a>'),
+    ('Nuestro secreto es éste.', 'Nuestro secreto es este.'),
+    ('elementor-size-default">Se visto como la', 'elementor-size-default">Sé visto como la'),
+    ('clientes potenciales en sólo 6 semanas', 'clientes potenciales en solo 6 semanas'),
+    ('pasión. Sólo estamos satisfechos', 'pasión. Solo estamos satisfechos'),
+    ('posibles respuestas antes un diseño', 'posibles respuestas ante un diseño'),
+    ('<strong>Declaracion de privacidad</strong>', '<strong>Declaración de privacidad</strong>'),
+    ('no dañan su computadora', 'no dañan su ordenador'),
+    ('se almacenan en su computadora', 'se almacenan en su ordenador'),
+    ('Nombre de host de la computadora que accede', 'Nombre de host del ordenador que accede'),
+    ('almacenados en su computadora', 'almacenados en su ordenador'),
+    ('a Google Analitys,', 'a Google Analytics,'),
+    ('estadísticas sobre las visitantes que', 'estadísticas sobre los visitantes que'),
+]
+SUBS += [(re.escape(a), b.replace('\\', r'\\')) for a, b in ORTOGRAFIA]
