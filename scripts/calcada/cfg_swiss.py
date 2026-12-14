@@ -49,3 +49,26 @@ ORTOGRAFIA = [
     ('estadísticas sobre las visitantes que', 'estadísticas sobre los visitantes que'),
 ]
 SUBS += [(re.escape(a), b.replace('\\', r'\\')) for a, b in ORTOGRAFIA]
+
+# Texto alternativo para logotipos que venían con alt="" (accesibilidad)
+ALT_LOGOS = {
+    '350x350-logo-': 'The Swiss Tree',
+    'cropped-logo_the_swiss-tree_350px-': 'The Swiss Tree',
+    'google-reviews.png': 'Opiniones en Google',
+    'unicef-logo.png': 'UNICEF',
+    'grenpeace-logo-7.png': 'Greenpeace',
+    'Arzte-ohne-Grenzen-1.png': 'Médicos Sin Fronteras',
+    'peta.png': 'PETA',
+    'unhcr-logo-Switzerland-de.png': 'ACNUR',
+}
+
+
+def _alt_logo(m):
+    t = m.group(0)
+    for clave, texto in ALT_LOGOS.items():
+        if clave in t:
+            return t.replace('alt=""', f'alt="{texto}"', 1)
+    return t
+
+
+SUBS.append((r'<img\b[^>]*alt=""[^>]*>', _alt_logo))
