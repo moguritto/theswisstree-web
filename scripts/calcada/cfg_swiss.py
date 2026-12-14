@@ -217,7 +217,8 @@ SUBS.append((r'href="https://translate\.googleusercontent\.com/translate_c\?[^"]
 
 # Rendimiento sin cambio visual (auditoría Lighthouse):
 # - los logotipos de tecnologías se ven a 67-108 px, pero su atributo sizes pedía hasta 800 px;
-#   con sizes="110px" el navegador elige la variante pequeña del srcset (misma imagen);
+#   con un sizes ajustado el navegador elige la variante pequeña del srcset (misma imagen);
+#   lo mismo con el logotipo de la cabecera de móvil (se ve a 55 px y pedía 300 px);
 # - Google Fonts con display=swap: el texto se ve mientras carga la fuente;
 # - el botón de cerrar del chat de WhatsApp es un <div> con aria-label: necesita role="button".
 LOGOS_TECNOLOGIAS = ("html5_tst", "css_tst", "ajax-x1", "java_css2", "jquery.png", "jquery-300x254",
@@ -227,7 +228,9 @@ LOGOS_TECNOLOGIAS = ("html5_tst", "css_tst", "ajax-x1", "java_css2", "jquery.png
 def _sizes_logos(m):
     t = m.group(0)
     if any(n in t for n in LOGOS_TECNOLOGIAS) and "srcset" in t:
-        t = re.sub(r'(\s(?:data-)?sizes=")[^"]*"', r'\g<1>110px"', t)
+        t = re.sub(r'(\s(?:data-)?sizes=")[^"]*"', r'\g<1>(max-width: 767px) 70px, 110px"', t)
+    elif "350x350-logo-" in t and "srcset" in t:   # logotipo de la cabecera de móvil (se ve a 55 px)
+        t = re.sub(r'(\s(?:data-)?sizes=")[^"]*"', r'\g<1>(max-width: 767px) 60px, 300px"', t)
     return t
 
 
