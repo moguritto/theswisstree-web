@@ -55,6 +55,23 @@ ORTOGRAFIA = [
 ]
 SUBS += [(re.escape(a), b.replace('\\', r'\\')) for a, b in ORTOGRAFIA]
 
+# PROPUESTA: trato unificado de tú en los textos propios de la portada, los botones,
+# el pie y el chat. Los textos legales siguen de usted (lo habitual) y los testimonios no se tocan.
+TRATO = [
+    ('Haga crecer su proyecto', 'Haz crecer tu proyecto'),
+    ('alineada con sus objetivos', 'alineada con tus objetivos'),
+    ('mejor para su marca única. Póngase en contacto con nosotros', 'mejor para tu marca única. Ponte en contacto con nosotros'),
+    ('presencia social de su marca. Le proporcionamos soluciones sociales que impulsan su negocio, para que usted pueda centrarse en ocuparse de él.', 'presencia social de tu marca. Te proporcionamos soluciones sociales que impulsan tu negocio, para que puedas centrarte en ocuparte de él.'),
+    ('Guiaremos a su equipo', 'Guiaremos a tu equipo'),
+    ('dirigir el tráfico a su sitio web', 'dirigir el tráfico a tu sitio web'),
+    ('que hacen sonar su teléfono.', 'que hacen sonar tu teléfono.'),
+    ('su sitio web es su herramienta de ventas', 'tu sitio web es tu herramienta de ventas'),
+    ('en la intersección de sus sueños y la realidad', 'en la intersección de tus sueños y la realidad'),
+    ('encantados de ofrecerle una orientación sincera', 'encantados de ofrecerte una orientación sincera'),
+    ('la confianza en su marca. The Swiss Tree', 'la confianza en tu marca. The Swiss Tree'),
+]
+SUBS += [(re.escape(a), b.replace('\\', r'\\')) for a, b in TRATO]
+
 # Texto alternativo para los logotipos propios que venían con alt="" (accesibilidad).
 # Los logotipos que se cargan desde theswisstree.ch se dejan con alt="": si ese dominio no
 # responde, un alt con texto haría aparecer ese texto en la portada.
@@ -116,7 +133,7 @@ URL_BASE = f"https://{DOMAIN}/"
 TITULO_PORTADA = "Diseño web y marketing digital | The Swiss Tree"
 DESCRIPCIONES = {
     "": "Diseño web, desarrollo a medida, redes sociales y SEO para impulsar las ventas y la "
-        "confianza en su marca. The Swiss Tree, en A Coruña y Lugo.",
+        "confianza en tu marca. The Swiss Tree, en A Coruña y Lugo.",
     "aviso-legal-y-privacidad/": "Aviso legal y política de privacidad de El árbol suizo (The Swiss Tree): "
         "datos del titular, condiciones de uso del sitio y tratamiento de datos personales.",
     "politica-de-cookies/": "Política de cookies de El árbol suizo (The Swiss Tree): qué son las cookies, "
