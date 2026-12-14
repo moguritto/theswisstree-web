@@ -272,3 +272,14 @@ ESTILO_MOVIL = ('<style id="ajustes-copia-estatica">@media (max-width:767px){'
                 '.elementor-nav-menu--dropdown.elementor-nav-menu__container[aria-hidden="false"]'
                 '{visibility:visible;transition:max-height .3s,transform .3s,visibility 0s}</style>')
 SUBS.append((r'(?:<style id="ajustes-copia-estatica">.*?</style>\n)?</head>', ESTILO_MOVIL + '\n</head>'))
+
+
+# PROPUESTA (contraste AA, WCAG 2.1 ≥ 4,5:1):
+# - botones «Escríbenos por WhatsApp/correo»: fondo #818A91 (3,51:1 con texto blanco) -> #666666 (5,74:1),
+#   un gris que ya está en la paleta global de Elementor;
+# - color de texto global #7A7A7A (4,29:1 sobre blanco) -> #757575 (4,61:1), casi idéntico a la vista.
+ESTILO_CONTRASTE = ('<style id="propuesta-contraste">'
+                    '.elementor-widget-form .elementor-button{background-color:#666666}'
+                    'body.elementor-kit-7{--e-global-color-text:#757575}</style>')
+SUBS.append((r'(?:<style id="propuesta-contraste">.*?</style>\n)?(<style id="ajustes-copia-estatica">)',
+             ESTILO_CONTRASTE + '\n' + r'\1'))
