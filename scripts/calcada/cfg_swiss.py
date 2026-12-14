@@ -283,3 +283,14 @@ ESTILO_CONTRASTE = ('<style id="propuesta-contraste">'
                     'body.elementor-kit-7{--e-global-color-text:#757575}</style>')
 SUBS.append((r'(?:<style id="propuesta-contraste">.*?</style>\n)?(<style id="ajustes-copia-estatica">)',
              ESTILO_CONTRASTE + '\n' + r'\1'))
+
+
+# PROPUESTA (RGPD y rendimiento): tipografías de Google servidas desde la propia web.
+# Los woff2 (mismas familias, estilos y pesos; subconjuntos latin y latin-ext) y sus licencias
+# están en scripts/calcada/fuentes/; build.py los copia a docs/wp-content/fuentes/ (EXTRA_DIRS).
+import os as _os
+import sys as _sys
+_CFG_DIR = (_os.path.dirname(_os.path.abspath(_sys.argv[4])) if len(_sys.argv) > 4 and _sys.argv[4].endswith(".py")
+            else _os.path.join("scripts", "calcada"))
+EXTRA_DIRS = [(_os.path.join(_CFG_DIR, "fuentes"), "wp-content/fuentes")]
+SUBS.append((r'href=(["\'])https://fonts\.googleapis\.com/css\?[^"\']*\1', r'href=\1/wp-content/fuentes/fuentes.css\1'))

@@ -275,6 +275,15 @@ def main():
     comprobar_sitemap()
     comprobar_seo(sorted(htmls))
     comprobar_cfg(sorted(htmls))
+    # tipografías servidas desde la propia web: sin peticiones a Google y con todos los woff2
+    css_fuentes = os.path.join(RAIZ, "wp-content", "fuentes", "fuentes.css")
+    if os.path.exists(css_fuentes):
+        for h in htmls:
+            if "fonts.googleapis.com" in open(h, encoding="utf-8").read():
+                errores.append(f"{os.path.relpath(h, RAIZ)}: sigue cargando fonts.googleapis.com")
+        for url in re.findall(r"url\(([^)]+)\)", open(css_fuentes, encoding="utf-8").read()):
+            if not os.path.exists(os.path.join(os.path.dirname(css_fuentes), url.strip("'\""))):
+                errores.append(f"wp-content/fuentes/fuentes.css: falta {url}")
     for f in ("robots.txt", "CNAME", ".nojekyll"):
         if not os.path.exists(os.path.join(RAIZ, f)):
             errores.append(f"falta docs/{f}")

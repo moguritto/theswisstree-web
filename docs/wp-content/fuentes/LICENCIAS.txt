@@ -1,0 +1,24 @@
+Tipografías servidas desde la propia web
+=========================================
+
+Son los mismos archivos woff2 que entrega Google Fonts (fonts.gstatic.com), descargados el
+14/12/2026, solo con los subconjuntos «latin» y «latin-ext» (el castellano y el resto de
+lenguas de Europa occidental). Así la web ya no pide nada a servidores de Google al cargar
+(RGPD) y no depende de ellos.
+
+Familia            Licencia                              Texto de la licencia
+-----------------  ------------------------------------  ------------------------------------
+Roboto             SIL Open Font License 1.1             licencias/roboto-OFL.txt
+Roboto Slab        Apache License 2.0                    licencias/robotoslab-LICENSE.txt
+Montserrat         SIL Open Font License 1.1             licencias/montserrat-OFL.txt
+Poppins            SIL Open Font License 1.1             licencias/poppins-OFL.txt
+Poor Story         SIL Open Font License 1.1             licencias/poorstory-OFL.txt
+Play               SIL Open Font License 1.1             licencias/play-OFL.txt
+Playfair Display   SIL Open Font License 1.1             licencias/playfairdisplay-OFL.txt
+
+Las dos licencias permiten usar, copiar y redistribuir las fuentes (también en webs
+comerciales) siempre que se conserve el aviso de licencia, que está en licencias/.
+Fuente de los textos: https://github.com/google/fonts (carpetas ofl/ y apache/).
+
+fuentes.css declara las @font-face con las mismas familias, estilos, pesos y rangos
+unicode que la hoja de fonts.googleapis.com que cargaba la web.
