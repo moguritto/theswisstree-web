@@ -97,3 +97,118 @@ SUBS += [
     (r'aria-label="Menu Toggle"', 'aria-label="Abrir o cerrar el menú"'),
     (r'class="joinchat__close" aria-label="Close"', 'class="joinchat__close" aria-label="Cerrar"'),
 ]
+
+
+# ---------------------------------------------------------------------------
+# Idioma, enlaces externos y SEO técnico.
+# Ojo: build.py aplica SUBS ANTES de reescribir las rutas (/wp-content -> ./wp-content),
+# así que estas reglas aceptan las dos formas.
+# ---------------------------------------------------------------------------
+import json as _json
+
+URL_BASE = f"https://{DOMAIN}/"
+TITULO_PORTADA = "Diseño web y marketing digital | The Swiss Tree"
+DESCRIPCIONES = {
+    "": "Diseño web, desarrollo a medida, redes sociales y SEO para impulsar las ventas y la "
+        "confianza en su marca. The Swiss Tree, en A Coruña y Lugo.",
+    "aviso-legal-y-privacidad/": "Aviso legal y política de privacidad de El árbol suizo (The Swiss Tree): "
+        "datos del titular, condiciones de uso del sitio y tratamiento de datos personales.",
+    "politica-de-cookies/": "Política de cookies de El árbol suizo (The Swiss Tree): qué son las cookies, "
+        "cuáles se usan en esta web y cómo aceptarlas, rechazarlas o configurarlas.",
+}
+# descripción original de cada página -> página (para sustituirla en meta, og y twitter)
+_DESC_ORIGINAL = {
+    "-25% de descuento para renovar su sitio web, sólo hasta el 31 de octubre.": "",
+    "El presente Aviso Legal regula el acceso, navegación y uso del presente sitio,a través de la siguiente "
+    "dirección de correo electrónico info@elarbolsuizo.com.": "aviso-legal-y-privacidad/",
+    "¿Qué son las cookies? Una “Cookie” es un pequeño archivo que se almacena en el ordenador del usuario, "
+    "tablet, smartphone o cualquier otro dispositivo con...": "politica-de-cookies/",
+}
+
+
+def _noopener(m):
+    t = m.group(0)
+    if re.search(r'href="#', t):                      # ancla de la misma página: sin pestaña nueva
+        return t.replace(' target="_blank"', '')
+    if re.search(r'\brel=', t):
+        return t
+    return t.replace('target="_blank"', 'target="_blank" rel="noopener"')
+
+
+def _jsonld(m):
+    """Sustituye el JSON-LD de Rank Math (URL relativas o vacías, en-US, buscador y autor de WordPress)."""
+    try:
+        datos = _json.loads(m.group(1))
+    except ValueError:
+        return m.group(0)
+    nodos = datos.get("@graph", [datos])
+    if any(str(n.get("@id", "")).startswith(URL_BASE) for n in nodos):
+        return m.group(0)                                  # ya está limpio
+    art = next((n for n in nodos if "#richSnippet" in str(n.get("@id", ""))), {})
+    ruta = str(art.get("@id", "#")).split("#")[0].strip("/")
+    ruta = ruta + "/" if ruta else ""
+    url = URL_BASE + ruta
+    org = {"@id": URL_BASE + "#organization"}
+    web = {"@id": URL_BASE + "#website"}
+    pagina = {
+        "@type": "WebPage", "@id": url + "#webpage", "url": url,
+        "name": art.get("name") or art.get("headline") or TITULO_PORTADA,
+        "description": DESCRIPCIONES.get(ruta, art.get("description", "")),
+        "isPartOf": web, "inLanguage": "es-ES",
+    }
+    for k in ("datePublished", "dateModified"):
+        if art.get(k):
+            pagina[k] = art[k]
+    grafo = []
+    if ruta == "":
+        grafo.append({
+            "@type": "Organization", **org, "name": "The Swiss Tree", "url": URL_BASE,
+            "logo": {"@type": "ImageObject",
+                     "url": URL_BASE + "wp-content/uploads/2021/02/cropped-logo_the_swiss-tree_350px-2.jpg",
+                     "width": 300, "height": 300},
+            "sameAs": ["https://www.instagram.com/theswisstree/", "https://www.facebook.com/theswisstree"],
+        })
+        grafo.append({"@type": "WebSite", **web, "url": URL_BASE, "name": "The Swiss Tree",
+                      "publisher": org, "inLanguage": "es-ES"})
+        pagina["about"] = org
+    grafo.append(pagina)
+    nuevo = _json.dumps({"@context": "https://schema.org", "@graph": grafo}, ensure_ascii=False)
+    return f'<script type="application/ld+json" class="rank-math-schema">{nuevo}</script>'
+
+
+def _descripcion(m):
+    pagina = _DESC_ORIGINAL.get(m.group(2))
+    return m.group(1) + (DESCRIPCIONES[pagina] if pagina is not None else m.group(2)) + '"'
+
+
+SUBS += [
+    (r'<html lang="en-US"', '<html lang="es-ES"'),
+    (r'(<meta property="og:locale" content=")en_US"', r'\1es_ES"'),
+    (r'<a\b[^>]*target="_blank"[^>]*>', _noopener),
+    # metadatos: generador de WordPress fuera, títulos y nombre del sitio en castellano
+    (r'<meta name="generator" content="WordPress[^"]*"\s*/?>\n?', ''),
+    (r'(<meta (?:property|name)="(?:og|twitter):title" content=")Web Design and Digital Marketing \| The Swiss Tree"',
+     r'\1' + TITULO_PORTADA + '"'),
+    (r'(<meta property="og:site_name" content=")[^"]*"', r'\1The Swiss Tree"'),
+    (r'(<meta property="og:image:alt" content=")The Swiss Tree ES"', r'\1The Swiss Tree"'),
+    # Open Graph y Twitter necesitan URL absolutas en las imágenes
+    (r'(<meta (?:property|name)="(?:og:image|og:image:secure_url|twitter:image)" content=")'
+     r'(?:https?://(?:www\.)?' + re.escape(DOMAIN) + r')?(?:\.{1,2}/)*/?(wp-content/[^"]+)"',
+     r'\1' + URL_BASE + r'\2"'),
+    (r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)"',
+     _descripcion),
+    (r'<script type="application/ld\+json" class="rank-math-schema">(.*?)</script>', _jsonld),
+]
+
+
+# Enlaces a copias de Google Translate (translate.googleusercontent.com) -> página original en castellano
+def _sin_translate(m):
+    from urllib.parse import unquote
+    destino = re.search(r'&(?:amp;)?u=([^&"]*)', m.group(0))
+    if not destino:
+        return m.group(0)
+    url = unquote(destino.group(1)).replace("hl=en", "hl=es").replace("http://tools.google.com/", "https://tools.google.com/")
+    return f'href="{url}"'
+
+
+SUBS.append((r'href="https://translate\.googleusercontent\.com/translate_c\?[^"]*"', _sin_translate))
