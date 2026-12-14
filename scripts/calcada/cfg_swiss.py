@@ -95,6 +95,7 @@ SUBS += [
      '<div class="jet-team-member__socials-item"><a href="#" aria-hidden="true" tabindex="-1"></a>'),
     (r'alt="[^"]*\.(?:jpg|jpeg|png|webp)"', 'alt=""'),
     (r'aria-label="Menu Toggle"', 'aria-label="Abrir o cerrar el menú"'),
+    (r'<span class="elementor-screen-only">Menu</span>', '<span class="elementor-screen-only">Menú</span>'),
     (r'class="joinchat__close" aria-label="Close"', 'class="joinchat__close" aria-label="Cerrar"'),
 ]
 
@@ -250,9 +251,16 @@ SUBS += [
      'href="/politica-de-cookies/"'),
 ]
 
-# Ajustes de maquetación solo para móvil: los enlaces largos y las tablas de los textos legales
-# desbordaban la pantalla a 360 px y obligaban a desplazar la página en horizontal.
+# Ajustes de CSS sin cambio visual:
+# - solo en móvil: los enlaces largos y las tablas de los textos legales desbordaban la pantalla
+#   a 360 px y obligaban a desplazar la página en horizontal;
+# - el menú desplegable cerrado (aria-hidden="true") seguía recibiendo el foco del tabulador:
+#   se oculta con visibility, con retraso al cerrar para conservar la animación de Elementor.
 ESTILO_MOVIL = ('<style id="ajustes-copia-estatica">@media (max-width:767px){'
                 '.elementor-widget-text-editor a{overflow-wrap:anywhere;word-break:break-word}'
-                '.elementor-widget-text-editor table{display:block;max-width:100%;overflow-x:auto}}</style>')
+                '.elementor-widget-text-editor table{display:block;max-width:100%;overflow-x:auto}}'
+                '.elementor-nav-menu--dropdown.elementor-nav-menu__container[aria-hidden="true"]'
+                '{visibility:hidden;transition:max-height .3s,transform .3s,visibility 0s linear .3s}'
+                '.elementor-nav-menu--dropdown.elementor-nav-menu__container[aria-hidden="false"]'
+                '{visibility:visible;transition:max-height .3s,transform .3s,visibility 0s}</style>')
 SUBS.append((r'(?:<style id="ajustes-copia-estatica">.*?</style>\n)?</head>', ESTILO_MOVIL + '\n</head>'))
