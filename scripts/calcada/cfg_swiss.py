@@ -212,3 +212,47 @@ def _sin_translate(m):
 
 
 SUBS.append((r'href="https://translate\.googleusercontent\.com/translate_c\?[^"]*"', _sin_translate))
+
+
+# Rendimiento sin cambio visual (auditoría Lighthouse):
+# - los logotipos de tecnologías se ven a 67-108 px, pero su atributo sizes pedía hasta 800 px;
+#   con sizes="110px" el navegador elige la variante pequeña del srcset (misma imagen);
+# - Google Fonts con display=swap: el texto se ve mientras carga la fuente;
+# - el botón de cerrar del chat de WhatsApp es un <div> con aria-label: necesita role="button".
+LOGOS_TECNOLOGIAS = ("html5_tst", "css_tst", "ajax-x1", "java_css2", "jquery.png", "jquery-300x254",
+                     "nextpng.com_", "google-analytics-")
+
+
+def _sizes_logos(m):
+    t = m.group(0)
+    if any(n in t for n in LOGOS_TECNOLOGIAS) and "srcset" in t:
+        t = re.sub(r'(\s(?:data-)?sizes=")[^"]*"', r'\g<1>110px"', t)
+    return t
+
+
+SUBS += [
+    (r'<img\b[^>]*>', _sizes_logos),
+    (r'(fonts\.googleapis\.com/css\?[^"\']*?)display=auto', r'\1display=swap'),
+    (r'<div class="joinchat__close" aria-label="Cerrar">', '<div class="joinchat__close" role="button" aria-label="Cerrar">'),
+]
+
+
+# Enlaces de los textos legales
+SUBS += [
+    # el enlace a la ayuda de Chrome tenía el parámetro vacío y el texto con comillas «»
+    (r'href="https://support\.google\.com/chrome/answer/95647\?hl="([^>]*)>support\.google\.com/chrome/answer/95647\?hl=»es»</a>',
+     r'href="https://support.google.com/chrome/answer/95647?hl=es"\1>support.google.com/chrome/answer/95647?hl=es</a>'),
+    # el texto visible de dos enlaces decía hl=en aunque el enlace ya va a la versión en castellano
+    (r'>https://support\.google\.com/analytics/answer/6004245\?hl=en</a>', '>https://support.google.com/analytics/answer/6004245?hl=es</a>'),
+    (r'>http://tools\.google\.com/dlpage/gaoptout\?hl=en</a>', '>https://tools.google.com/dlpage/gaoptout?hl=es</a>'),
+    # «Más información en: Política de Cookies» llevaba a la política de otro dominio: ahora a la propia
+    (r'href="https?://(?:www\.)?elarbolsuizo\.com/politica-de-cookies/?"(?: target="_blank")?(?: rel="noopener")?',
+     'href="/politica-de-cookies/"'),
+]
+
+# Ajustes de maquetación solo para móvil: los enlaces largos y las tablas de los textos legales
+# desbordaban la pantalla a 360 px y obligaban a desplazar la página en horizontal.
+ESTILO_MOVIL = ('<style id="ajustes-copia-estatica">@media (max-width:767px){'
+                '.elementor-widget-text-editor a{overflow-wrap:anywhere;word-break:break-word}'
+                '.elementor-widget-text-editor table{display:block;max-width:100%;overflow-x:auto}}</style>')
+SUBS.append((r'(?:<style id="ajustes-copia-estatica">.*?</style>\n)?</head>', ESTILO_MOVIL + '\n</head>'))
