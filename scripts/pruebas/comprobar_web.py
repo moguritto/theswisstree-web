@@ -12,8 +12,16 @@ Comprueba:
   - que los enlaces con target="_blank" llevan rel="noopener";
   - que no quedan console.log ni enlaces de spam conocidos en los HTML;
   - que sitemap.xml es XML válido y sus URL existen en docs/;
-  - que robots.txt y CNAME existen.
+  - que robots.txt y CNAME existen;
+  - SEO técnico de las páginas indexables: <title> y meta description únicos (50-160
+    caracteres), canonical absoluto y coherente con la ruta, og:url = canonical, Open Graph
+    y Twitter completos con imagen absoluta que existe en docs/, JSON-LD válido y sin URL
+    relativas, sin meta generator; el sitemap lista exactamente esas páginas y robots.txt
+    lo anuncia; las redirecciones llevan noindex y apuntan a una página que existe;
+  - que scripts/calcada/cfg_swiss.py ya no cambiaría nada de docs/ (las correcciones
+    hechas a mano están también en la configuración y sobreviven a una regeneración).
 """
+import json
 import os
 import re
 import sys
@@ -140,6 +148,105 @@ def comprobar_html(ruta):
                 errores.append(f"{rel}: ancla {url} sin destino en {os.path.relpath(destino, RAIZ)}")
 
 
+def meta(texto, clave):
+    m = re.search(r'<meta (?:name|property)="' + re.escape(clave) + r'" content="([^"]*)"', texto)
+    return m.group(1) if m else None
+
+
+def comprobar_seo(htmls):
+    indexables, titulos, descripciones = {}, {}, {}
+    for ruta in htmls:
+        rel = os.path.relpath(ruta, RAIZ)
+        texto = open(ruta, encoding="utf-8").read()
+        esperado = "https://" + DOMINIO + "/" + (os.path.dirname(rel) + "/" if os.path.dirname(rel) else "")
+        canonical = re.search(r'<link rel="canonical" href="([^"]*)"', texto)
+        robots = meta(texto, "robots") or ""
+        if "noindex" in robots:
+            destino = re.search(r'http-equiv="refresh" content="0; url=([^"]*)"', texto)
+            if destino and not os.path.exists(destino_local(ruta, destino.group(1)) or ""):
+                errores.append(f"{rel}: la redirección apunta a una página que no existe ({destino.group(1)})")
+            continue
+        indexables[esperado] = rel
+        titulo = re.search(r"<title>([^<]*)</title>", texto)
+        titulo = titulo.group(1).strip() if titulo else ""
+        titulos.setdefault(titulo, []).append(rel)
+        desc = meta(texto, "description") or ""
+        descripciones.setdefault(desc, []).append(rel)
+        if not 50 <= len(desc) <= 160:
+            errores.append(f"{rel}: meta description de {len(desc)} caracteres (debe tener 50-160)")
+        if not canonical or canonical.group(1) != esperado:
+            errores.append(f"{rel}: canonical {canonical.group(1) if canonical else None} (esperado {esperado})")
+        if meta(texto, "og:url") != esperado:
+            errores.append(f"{rel}: og:url {meta(texto, 'og:url')} (esperado {esperado})")
+        for clave in ("og:title", "og:description", "og:image", "og:type", "og:locale", "twitter:card"):
+            if not meta(texto, clave):
+                errores.append(f"{rel}: falta {clave}")
+        if meta(texto, "og:locale") not in (None, "es_ES"):
+            errores.append(f"{rel}: og:locale={meta(texto, 'og:locale')}")
+        for clave in ("og:image", "og:image:secure_url", "twitter:image"):
+            img = meta(texto, clave)
+            if img is None:
+                continue
+            if not img.startswith("https://" + DOMINIO + "/"):
+                errores.append(f"{rel}: {clave} debe ser una URL absoluta de {DOMINIO} -> {img}")
+            elif not os.path.exists(destino_local(ruta, img)):
+                errores.append(f"{rel}: {clave} apunta a una imagen que no existe en docs/ -> {img}")
+        if meta(texto, "generator"):
+            errores.append(f"{rel}: meta generator ({meta(texto, 'generator')})")
+        for bloque in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', texto, re.S):
+            try:
+                datos = json.loads(bloque)
+            except ValueError as e:
+                errores.append(f"{rel}: JSON-LD no válido ({e})")
+                continue
+            for valor in re.findall(r'"(?:@id|url|target)": "([^"]*)"', json.dumps(datos, ensure_ascii=False)):
+                if not valor.startswith("http"):
+                    errores.append(f"{rel}: JSON-LD con URL relativa o vacía -> {valor!r}")
+            if '"en-US"' in json.dumps(datos):
+                errores.append(f"{rel}: JSON-LD con inLanguage en-US")
+    for t, paginas in titulos.items():
+        if not t or len(paginas) > 1:
+            errores.append(f"<title> vacío o repetido en {paginas}")
+    for d, paginas in descripciones.items():
+        if d and len(paginas) > 1:
+            errores.append(f"meta description repetida en {paginas}")
+    # sitemap y robots coherentes con las páginas indexables
+    try:
+        arbol = ET.parse(os.path.join(RAIZ, "sitemap.xml"))
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locs = {l.text.strip() for l in arbol.findall(".//s:loc", ns)}
+        if locs != set(indexables):
+            errores.append(f"sitemap.xml no coincide con las páginas indexables: sobran {sorted(locs - set(indexables))}, "
+                           f"faltan {sorted(set(indexables) - locs)}")
+    except Exception:  # noqa: BLE001  (el XML ya se valida en comprobar_sitemap)
+        pass
+    robots_txt = open(os.path.join(RAIZ, "robots.txt"), encoding="utf-8").read() if os.path.exists(
+        os.path.join(RAIZ, "robots.txt")) else ""
+    if f"Sitemap: https://{DOMINIO}/sitemap.xml" not in robots_txt:
+        errores.append("robots.txt no anuncia el sitemap")
+    if re.search(r"^Disallow:\s*/\s*$", robots_txt, re.M):
+        errores.append("robots.txt bloquea toda la web")
+
+
+def comprobar_cfg(htmls):
+    """La configuración de la copia calcada no debe cambiar nada de lo ya publicado."""
+    cfg = os.path.join(RAIZ, "..", "scripts", "calcada", "cfg_swiss.py")
+    if not os.path.exists(cfg):
+        return
+    entorno = {}
+    exec(open(cfg, encoding="utf-8").read(), entorno)
+    for ruta in htmls:
+        texto = open(ruta, encoding="utf-8").read()
+        if "Redirigiendo" in texto:
+            continue
+        nuevo = texto
+        for patron, sustituto in entorno.get("SUBS", []):
+            nuevo = re.sub(patron, sustituto, nuevo, flags=re.S)
+        if nuevo != texto:
+            errores.append(f"{os.path.relpath(ruta, RAIZ)}: cfg_swiss.py todavía lo cambiaría "
+                           "(falta aplicar a docs/ alguna corrección de la configuración)")
+
+
 def comprobar_sitemap():
     ruta = os.path.join(RAIZ, "sitemap.xml")
     try:
@@ -163,6 +270,8 @@ def main():
     for h in sorted(htmls):
         comprobar_html(h)
     comprobar_sitemap()
+    comprobar_seo(sorted(htmls))
+    comprobar_cfg(sorted(htmls))
     for f in ("robots.txt", "CNAME", ".nojekyll"):
         if not os.path.exists(os.path.join(RAIZ, f)):
             errores.append(f"falta docs/{f}")
