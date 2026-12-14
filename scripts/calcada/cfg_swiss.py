@@ -26,7 +26,6 @@ SUBS = [
     (r'href="http://nullrefer\.com/\?([^"]*)"( target="_blank")? rel="noopener"', r'href="\1"\2 rel="noopener noreferrer"'),
     (r'href="http://nullrefer\.com/\?([^"]*)"', r'href="\1"'),
     (r'href="http://(tools\.google\.com|www\.apple\.com)/', r'href="https://\1/'),
-    (r'href="http://tools\.google\.com/', r'href="https://tools.google.com/'),
     (r'href="tel:=\+?34(\d{9})"', r'href="tel:+34\1"'),
 ]
 EXTRA_PAGES = []
